@@ -1,4 +1,4 @@
-const url = "http://127.0.0.1:5000/usuarios";
+const url = "https://backend-production-7823d067.up.railway.app/usuarios";
 
 export const nuevoCliente = async cliente => {
     try {

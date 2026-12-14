@@ -21,6 +21,31 @@ db = ConexionDB(
     app.config['MYSQL_PORT']
 )
 
+def init_db():
+    try:
+        cursor = db.obtener_cursor()
+        cursor.execute("""CREATE TABLE IF NOT EXISTS usuario (
+            idemp INT PRIMARY KEY,
+            usuario VARCHAR(50),
+            clave VARCHAR(64),
+            estado VARCHAR(20)
+        )""")
+        db.conexion.commit()
+        cursor.execute("SELECT COUNT(*) FROM usuario")
+        count = cursor.fetchone()[0]
+        if count == 0:
+            clave_hash = hashlib.sha256('admin123'.encode('utf-8')).hexdigest()
+            cursor.execute(
+                "INSERT INTO usuario (idemp, usuario, clave, estado) VALUES (%s, %s, %s, %s)",
+                (1, 'admin', clave_hash, 'activo')
+            )
+            db.conexion.commit()
+        cursor.close()
+    except Exception as ex:
+        print(f"DB init error: {ex}")
+
+init_db()
+
 @app.route('/')
 def index():
     return 'Hola Mundo'
